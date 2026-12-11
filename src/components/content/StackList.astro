@@ -30,17 +30,17 @@ const rows = STACK_GROUPS.map((g) => {
 	{rows.map((row) => (
 		<div class="grid grid-cols-1 items-baseline gap-x-6 gap-y-3 py-5 sm:grid-cols-stack">
 			<h3 class="m-0 font-mono text-xs font-normal text-mut">{row.label}</h3>
-			<ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-3 p-0 text-sm">
+			<ul class="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-3 p-0 text-sm">
 				{row.tools.map((tool) => (
-					<li class="inline-flex items-baseline gap-2 font-medium whitespace-nowrap text-fg">
-						<span class="self-center text-mut opacity-75 grayscale">
+					<li class="inline-flex items-center gap-2 font-medium whitespace-nowrap text-fg">
+						<span class="flex text-mut opacity-75 grayscale">
 							<Icon name={tool.data.icon as IconName} shared />
 						</span>
 						{tool.data.name}
 					</li>
 				))}
 				{row.more > 0 && (
-					<li class="inline-flex items-baseline">
+					<li class="inline-flex items-center">
 						<Link href="/stack">
 							+{row.more} more<span class="sr-only"> tools, on the Stack page</span>
 						</Link>
