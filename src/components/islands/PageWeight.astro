@@ -1,31 +1,107 @@
 ---
 /**
- * PageWeight — the footer's "This page: X KB · Ys to load" line, measured in the
- * visitor's browser from performance entries once the page is idle.
+ * PageWeight — the footer's "This page: X KB · loaded in Ys for you" line, measured in
+ * the visitor's browser from performance entries once the page is idle. The size is a
+ * button that opens a <dialog> splitting it into HTML, CSS, JS, fonts and images.
+ * The dialog is plain HTML: invoker commands open it, `closedby` and a dialog form close
+ * it, and its rows are built here, so the script only measures and fills in numbers.
  * Without JavaScript the line stays hidden.
  */
+import { WEIGHT_KINDS } from '@/lib/page-weight';
 ---
 
 <span class="inline-flex items-center gap-2 font-mono text-xs text-mut" data-page-weight title="Measured in your browser when this page loaded">
 	<span class="size-1.5 rounded-full bg-good" aria-hidden="true"></span>
 	<span>
-		This page: <span data-page-weight-value>measuring…</span>
+		This page:{' '}
+		<button
+			type="button"
+			commandfor="page-weight-breakdown"
+			command="show-modal"
+			class="link-inline cursor-pointer font-mono text-xs"
+			data-page-weight-size
+			hidden
+		></button>
+		<span data-page-weight-value>measuring…</span>
 	</span>
 </span>
+<dialog
+	id="page-weight-breakdown"
+	closedby="any"
+	aria-labelledby="page-weight-title"
+	class="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-line2 bg-card2 p-5 text-sm text-fg shadow-2xl backdrop:bg-black/50"
+>
+	<div class="flex items-baseline justify-between gap-4">
+		<h2 id="page-weight-title" class="m-0 text-base font-semibold text-head">
+			What this page loaded
+		</h2>
+		<form method="dialog" class="m-0">
+			<button class="-m-2 cursor-pointer p-2 font-mono text-xs text-mut transition-colors hover:text-fg">Close</button>
+		</form>
+	</div>
+	<ul class="mt-5 mb-0 flex list-none flex-col gap-3.5 p-0">
+		{WEIGHT_KINDS.map(({ kind, label }) => (
+			<li data-weight-row={kind} hidden>
+				<div class="flex items-baseline justify-between gap-3">
+					<span>
+						{label} <span class="font-mono text-xs text-mut" data-weight-files />
+					</span>
+					<span class="font-mono text-xs" data-weight-bytes />
+				</div>
+				<div class="mt-1.5 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+					<div class="h-full rounded-full bg-acc" data-weight-bar />
+				</div>
+			</li>
+		))}
+	</ul>
+	<p class="mt-5 mb-0 flex justify-between border-t border-line pt-4 font-mono text-xs text-fg">
+		<span>Total</span>
+		<span data-weight-total></span>
+	</p>
+	<p class="mt-3 mb-0 text-xs leading-relaxed text-mut">
+		Measured in your browser as this page loaded: compressed bytes over the network. Files from your browser's cache count their stored size.
+	</p>
+</dialog>
 
 <script>
-	import { formatPageWeight } from '@/lib/format';
+	import { formatKb, formatLoadTime } from '@/lib/format';
+	import { summarizeWeight } from '@/lib/page-weight';
 	import { whenIdle } from './_shared/focus';
 	import { onPageLoad } from './_shared/lifecycle';
 
+	function setText(root: ParentNode, selector: string, text: string): void {
+		const el = root.querySelector(selector);
+		if (el) el.textContent = text;
+	}
+
 	function measure(): void {
-		const line = document.querySelector<HTMLElement>('[data-page-weight]');
-		const value = line?.querySelector<HTMLElement>('[data-page-weight-value]');
-		if (!line || !value) return;
+		const size = document.querySelector<HTMLElement>('[data-page-weight-size]');
+		const value = document.querySelector<HTMLElement>('[data-page-weight-value]');
+		if (!size || !value) return;
+
 		const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-		const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-		const bytes = [nav, ...resources].reduce((sum, e) => sum + (e ? e.transferSize || e.encodedBodySize : 0), 0);
-		value.textContent = formatPageWeight(bytes, nav && nav.loadEventEnd ? nav.loadEventEnd : performance.now());
+		const loadedAt = nav && nav.loadEventEnd ? nav.loadEventEnd : performance.now();
+		// Only what this page needed to load: pages prefetched on hover afterwards don't count.
+		const resources = (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((e) => e.startTime <= loadedAt);
+		const weight = summarizeWeight(nav ? [nav, ...resources] : resources);
+		value.textContent = formatLoadTime(loadedAt);
+		if (weight.total === 0) return;
+
+		const total = formatKb(weight.total);
+		size.textContent = total;
+		size.setAttribute('aria-label', `${total}, show what this page loaded`);
+		size.hidden = false;
+		value.prepend(' · ');
+		setText(document, '[data-weight-total]', total);
+		for (const row of weight.rows) {
+			const item = document.querySelector<HTMLElement>(`[data-weight-row="${row.kind}"]`);
+			const bar = item?.querySelector<HTMLElement>('[data-weight-bar]');
+			if (!item || !bar) continue;
+			setText(item, '[data-weight-files]', `${row.files} ${row.files === 1 ? 'file' : 'files'}`);
+			setText(item, '[data-weight-bytes]', formatKb(row.bytes));
+			bar.style.width = `${Math.max((row.bytes / weight.total) * 100, 1)}%`;
+			item.hidden = false;
+		}
 	}
 
 	onPageLoad(() => {

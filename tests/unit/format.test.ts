@@ -1,7 +1,7 @@
 /** Unit tests for lib/format.ts. */
 import { describe, expect, it } from 'vitest';
 
-import { formatDay, formatMonth, formatPageWeight, parseInline } from '@/lib/format';
+import { formatDay, formatMonth, formatKb, formatLoadTime, parseInline } from '@/lib/format';
 
 describe('dates', () => {
 	it('formats in UTC', () => {
@@ -31,9 +31,10 @@ describe('parseInline', () => {
 	});
 });
 
-describe('formatPageWeight', () => {
+describe('page weight', () => {
 	it('prints size and time', () => {
-		expect(formatPageWeight(38 * 1024, 420)).toBe('38 KB · 0.42s to load');
-		expect(formatPageWeight(0, 1000)).toBe('1.00s to load');
+		expect(formatKb(71 * 1024)).toBe('71 KB');
+		expect(formatKb(2.74 * 1024)).toBe('2.7 KB');
+		expect(formatLoadTime(420)).toBe('loaded in 0.42s for you');
 	});
 });

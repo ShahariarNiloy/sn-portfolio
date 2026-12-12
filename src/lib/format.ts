@@ -62,10 +62,15 @@ export function padIndex(n: number): string {
 	return String(n).padStart(2, '0');
 }
 
-/** "This page" line in the footer: "38 KB · 0.42s to load". Bytes of 0 are left out. */
-export function formatPageWeight(bytes: number, milliseconds: number): string {
-	const size = bytes > 0 ? `${Math.round(bytes / 1024)} KB · ` : '';
-	return `${size}${(milliseconds / 1000).toFixed(2)}s to load`;
+/** A size for the page-weight line: "71 KB", or "2.7 KB" under 10 KB. */
+export function formatKb(bytes: number): string {
+	const kb = bytes / 1024;
+	return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+}
+
+/** The time half of the page-weight line: "loaded in 0.42s for you". */
+export function formatLoadTime(milliseconds: number): string {
+	return `loaded in ${(milliseconds / 1000).toFixed(2)}s for you`;
 }
 
 /** "2023-10" → "Oct 2023". */
