@@ -3,6 +3,8 @@
  * right status (never a stack trace) and form-friendly redirects.
  */
 
+import { logWarning } from './log';
+
 /** JSON `{ error }` with a status code. */
 export function jsonError(status: number, error: string): Response {
 	return Response.json({ error }, { status });
@@ -24,7 +26,7 @@ export type SignInError = (typeof SIGN_IN_ERRORS)[number];
  * shows up in Workers Logs afterwards.
  */
 export function signInError(reason: SignInError, hostname = ''): Response {
-	console.warn(JSON.stringify({ event: 'guestbook_sign_in_failed', reason, hostname }));
+	logWarning('guestbook_sign_in_failed', { reason, hostname });
 	return new Response(null, {
 		status: 302,
 		headers: { Location: `/guestbook/sign-in-error?reason=${reason}`, 'Cache-Control': 'no-store' },

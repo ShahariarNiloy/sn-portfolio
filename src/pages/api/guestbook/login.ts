@@ -32,9 +32,11 @@ export const GET: APIRoute = async ({ url, cookies, redirect }) => {
 	// preload and the real tap can reach this route at the same moment; with a fresh
 	// state each time, the later cookie overwrote the one GitHub's callback expected,
 	// and sign-in failed as "expired". Reusing keeps both requests on one state.
-	const pending = (await verify(cookies.get(OAUTH_COOKIE)?.value, config.sessionSecret)) as
-		| { state?: unknown; codeVerifier?: unknown; startedAt?: unknown }
-		| null;
+	const pending = (await verify(cookies.get(OAUTH_COOKIE)?.value, config.sessionSecret)) as {
+		state?: unknown;
+		codeVerifier?: unknown;
+		startedAt?: unknown;
+	} | null;
 	const reusable =
 		typeof pending?.state === 'string' &&
 		typeof pending.codeVerifier === 'string' &&

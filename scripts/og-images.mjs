@@ -29,11 +29,11 @@ try {
 		const file = `public/og${path}.jpg`;
 		await mkdir(dirname(file), { recursive: true });
 		await page.locator('[data-card]').screenshot({ path: file, type: 'jpeg', quality: 86 });
-		console.log('  ', file);
+		process.stdout.write(`   ${file}\n`);
 	}
 	await browser.close();
 	await writeFile('src/lib/og-images.json', `${JSON.stringify(paths, null, '\t')}\n`);
-	console.log(`${paths.length} cards written.`);
+	process.stdout.write(`${paths.length} cards written.\n`);
 } finally {
 	await server.stop();
 }
@@ -43,7 +43,9 @@ async function waitFor(url) {
 	for (let i = 0; i < 120; i++) {
 		try {
 			if ((await fetch(url)).ok) return;
-		} catch {}
+		} catch {
+			// Not answering yet; try again.
+		}
 		await new Promise((r) => setTimeout(r, 500));
 	}
 	throw new Error(`Dev server did not start at ${url}`);

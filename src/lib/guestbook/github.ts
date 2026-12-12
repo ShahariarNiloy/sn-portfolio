@@ -4,6 +4,8 @@
  * instead of the arctic library, which npm now marks as no longer supported.
  */
 
+import { logWarning } from './log';
+
 /** OAuth app credentials, from Cloudflare secrets. */
 export interface GitHubApp {
 	clientId: string;
@@ -44,13 +46,13 @@ export async function exchangeCode(app: GitHubApp, options: { code: string; code
 		}),
 	});
 	if (!response.ok) {
-		console.warn(JSON.stringify({ event: 'github_token_exchange_failed', status: response.status }));
+		logWarning('github_token_exchange_failed', { status: response.status });
 		return null;
 	}
 	const data = (await response.json()) as { access_token?: unknown; error?: unknown };
 	if (typeof data.access_token === 'string') return data.access_token;
 	// GitHub answers 200 with an error code (e.g. redirect_uri_mismatch); log the code only.
-	console.warn(JSON.stringify({ event: 'github_token_exchange_failed', error: typeof data.error === 'string' ? data.error : 'unknown' }));
+	logWarning('github_token_exchange_failed', { error: typeof data.error === 'string' ? data.error : 'unknown' });
 	return null;
 }
 

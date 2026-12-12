@@ -12,11 +12,7 @@ import { STACK_GROUPS } from '@/lib/stack';
 const stack = await getStack();
 ---
 
-<PageLayout
-	title="Stack"
-	active="stack"
-	lede="What I use every day, what else I've shipped to production, and what I'm learning next."
->
+<PageLayout title="Stack" active="stack" lede="What I use every day, what else I've shipped to production, and what I'm learning next.">
 	<div class="breakout-wide px-6 pt-14 max-sm:hidden">
 		<StackGrid items={stack} />
 	</div>

@@ -10,7 +10,6 @@ size: 4
 featuredOnHome: { order: 4, size: 4 }
 ---
 
-
 <MetaList
 	items={[
 		{ label: 'Product', value: '[adventure.inc](/work/adventure-inc)' },
@@ -49,6 +48,7 @@ It worked, but it put about 60 KB of compressed text (nearly 200 KB raw) into ev
 
 Over a five-page visit (home, hotels, a listing, a hotel, flights), that's about **5 × 60 = 300 KB before**, against about **31 + 61 = 92 KB after** on the first visit (about 70% less), including the full dictionary, and about **31 KB** on later visits (about 90% less). In Japanese, where characters take more bytes, each page saves even more.
 
+{/* prettier-ignore */}
 <Caption>Translation data in each page's server-component payload, gzipped. Production builds, November 2026, rounded. Whole-page sizes aren't compared, because other optimisations shipped in the same period.</Caption>
 
 ## How it works
