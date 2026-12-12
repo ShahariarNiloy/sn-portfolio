@@ -1,9 +1,10 @@
 ---
 /**
- * ContactLine — Home's contact sentence, with `{email}`, `{github}` and
- * `{linkedin}` tokens rendered as links, then links to the pages about me.
+ * ContactLine — Home's contact sentence, with `{email}`, `{github}`,
+ * `{linkedin}` and `{cv}` tokens rendered as links, then links to the pages about me.
  */
 import Link from '@/components/ui/Link.astro';
+import { CV_URL } from '@/lib/cv';
 
 export interface Props {
 	sentence: string;
@@ -17,8 +18,9 @@ const LINKS: Record<string, { href: string; text: string }> = {
 	email: { href: `mailto:${email}`, text: email },
 	github: { href: github, text: 'GitHub' },
 	linkedin: { href: linkedin, text: 'LinkedIn' },
+	cv: { href: CV_URL, text: 'CV' },
 };
-const parts = sentence.split(/(\{email\}|\{github\}|\{linkedin\})/);
+const parts = sentence.split(/(\{email\}|\{github\}|\{linkedin\}|\{cv\})/);
 ---
 
 <address class="not-italic">

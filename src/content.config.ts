@@ -211,9 +211,8 @@ const site = defineCollection({
 			cta: z.object({ text: z.string(), label: z.string() }),
 			experience: z.array(z.object({ period: z.string(), title: z.string(), body: z.string() })),
 			recognition: z.array(z.object({ title: z.string(), detail: z.string() })),
-			/** Sentence with `{email}`, `{github}` and `{linkedin}` tokens. */
+			/** Sentence with `{email}`, `{github}`, `{linkedin}` and `{cv}` tokens. */
 			contact: z.string(),
-			offTheClock: z.string(),
 		}),
 	}),
 });
